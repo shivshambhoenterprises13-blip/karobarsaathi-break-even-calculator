@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="KarobarSaathi Break-Even Calculator — break-even units and revenue for your small business. Fully offline.">
+<title>Break-Even Calculator | ब्रेक-ईवन कैलकुलेटर — KarobarSaathi</title>
+<style>
+  :root {
+    --accent: #4f46e5;
+    --accent-dark: #4338ca;
+    --bg: #f4f5f7;
+    --card: #ffffff;
+    --text: #1f2937;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --error: #dc2626;
+    --success: #059669;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans Devanagari", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  .wrap { max-width: 480px; margin: 0 auto; padding: 24px 16px 48px; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px 20px;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; }
+  .brand .logo {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: linear-gradient(135deg, #4f46e5, #6366f1);
+    color: #fff; display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 15px;
+  }
+  .brand h1 { font-size: 20px; margin: 0; font-weight: 700; }
+  .brand h1 span { color: var(--muted); font-size: 13px; font-weight: 500; display: block; }
+  label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+  label .hi { color: var(--muted); font-weight: 400; }
+  .field { margin-bottom: 16px; }
+  .field-row { display: flex; align-items: stretch; }
+  .field-row .prefix {
+    display: flex; align-items: center; padding: 0 12px;
+    background: #f3f4f6; border: 1px solid var(--border); border-right: 0;
+    border-radius: 10px 0 0 10px; color: var(--muted); font-weight: 600;
+  }
+  .field-row input {
+    width: 100%; padding: 12px 14px; font-size: 16px;
+    border: 1px solid var(--border); border-radius: 0 10px 10px 0;
+    font-family: inherit; color: var(--text); background: #fff;
+  }
+  .field-row input:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
+  .hint { font-size: 12px; color: var(--muted); margin: -6px 0 14px; }
+  button.calc {
+    width: 100%; padding: 14px; font-size: 16px; font-weight: 700;
+    border: 0; border-radius: 10px; background: var(--accent); color: #fff;
+    cursor: pointer; font-family: inherit;
+  }
+  button.calc:hover { background: var(--accent-dark); }
+  button.calc:focus-visible { outline: 3px solid rgba(79,70,229,.35); outline-offset: 2px; }
+  .error {
+    display: none; margin-top: 12px; padding: 10px 12px; border-radius: 10px;
+    background: #fef2f2; border: 1px solid #fecaca; color: var(--error); font-size: 14px;
+  }
+  .results { display: none; margin-top: 20px; }
+  .result-row {
+    display: flex; justify-content: space-between; align-items: baseline;
+    padding: 12px 0; border-bottom: 1px solid var(--border); gap: 12px;
+  }
+  .result-row:last-child { border-bottom: 0; }
+  .result-row .k { font-size: 14px; color: var(--muted); }
+  .result-row .k .hi { display: block; font-size: 12px; }
+  .result-row .v { font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; }
+  .result-row.hero .v { font-size: 26px; color: var(--accent); }
+  .result-row.hero .k { color: var(--text); font-weight: 600; }
+  .contribution-row .v { color: var(--success); }
+  .formula {
+    margin-top: 16px; padding: 12px;
+    background: #eef2ff; border-radius: 10px;
+    font-size: 13px; color: var(--text); text-align: center;
+  }
+  .formula b { color: var(--accent); }
+  .privacy { margin-top: 20px; font-size: 12px; color: var(--muted); text-align: center; }
+  .privacy::before { content: "🔒 "; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <main class="card" aria-labelledby="tool-title">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">KS</div>
+      <h1 id="tool-title">Break-Even Calculator <span>ब्रेक-ईवन कैलकुलेटर</span></h1>
+    </div>
+
+    <form id="be-form" novalidate>
+      <div class="field">
+        <label for="fixed-costs">Fixed Costs (per month) <span class="hi">— निश्चित लागत / महीना (₹)</span></label>
+        <div class="field-row">
+          <span class="prefix" aria-hidden="true">₹</span>
+          <input type="number" id="fixed-costs" inputmode="decimal" min="0" step="any" placeholder="e.g. 50000" required>
+        </div>
+        <p class="hint">Rent, salaries, electricity, etc. — costs that don't change with sales.</p>
+      </div>
+
+      <div class="field">
+        <label for="variable-cost">Variable Cost per Unit <span class="hi">— प्रति यूनिट लागत (₹)</span></label>
+        <div class="field-row">
+          <span class="prefix" aria-hidden="true">₹</span>
+          <input type="number" id="variable-cost" inputmode="decimal" min="0" step="any" placeholder="e.g. 300" required>
+        </div>
+        <p class="hint">Raw material + packaging + per-item costs.</p>
+      </div>
+
+      <div class="field">
+        <label for="selling-price">Selling Price per Unit <span class="hi">— प्रति यूनिट बिक्री मूल्य (₹)</span></label>
+        <div class="field-row">
+          <span class="prefix" aria-hidden="true">₹</span>
+          <input type="number" id="selling-price" inputmode="decimal" min="0" step="any" placeholder="e.g. 500" required>
+        </div>
+      </div>
+
+      <button type="submit" class="calc">Calculate Break-Even <span lang="hi">— ब्रेक-ईवन निकालें</span></button>
+      <div class="error" id="error" role="alert"></div>
+    </form>
+
+    <section class="results" id="results" aria-live="polite" aria-label="Break-even results">
+      <div class="result-row">
+        <div class="k">Contribution per Unit<span class="hi">प्रति यूनिट योगदान</span></div>
+        <div class="v" id="r-contribution">₹0</div>
+      </div>
+      <div class="result-row contribution-row">
+        <div class="k">Contribution Margin<span class="hi">योगदान मार्जिन %</span></div>
+        <div class="v" id="r-margin">0%</div>
+      </div>
+      <div class="result-row hero">
+        <div class="k">Break-Even Units<span class="hi">ब्रेक-ईवन यूनिट</span></div>
+        <div class="v" id="r-units">0 units</div>
+      </div>
+      <div class="result-row">
+        <div class="k">Break-Even Revenue<span class="hi">ब्रेक-ईवन बिक्री</span></div>
+        <div class="v" id="r-revenue">₹0</div>
+      </div>
+      <div class="formula" id="formula-note"></div>
+    </section>
+
+    <p class="privacy">100% private — calculations happen in your browser. No data leaves your device.</p>
+  </main>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var MAX_VAL = 1e12;
+
+  var form = document.getElementById("be-form");
+  var fixedInput = document.getElementById("fixed-costs");
+  var varInput = document.getElementById("variable-cost");
+  var priceInput = document.getElementById("selling-price");
+  var errorBox = document.getElementById("error");
+  var results = document.getElementById("results");
+  var formulaNote = document.getElementById("formula-note");
+
+  function hideError() { errorBox.style.display = "none"; errorBox.textContent = ""; }
+  function showError(msg) {
+    errorBox.textContent = msg;
+    errorBox.style.display = "block";
+    results.style.display = "none";
+  }
+
+  function parseNum(raw, name) {
+    if (raw === "" || raw === null) return { error: name + " is required. / " + name + " भरना ज़रूरी है।" };
+    var v = Number(raw);
+    if (isNaN(v) || !isFinite(v)) return { error: "Enter a valid number for " + name + ". / " + name + " के लिए सही नंबर डालें।" };
+    if (v < 0) return { error: name + " cannot be negative. / " + name + " नेगेटिव नहीं हो सकता।" };
+    if (v > MAX_VAL) return { error: name + " is unrealistically large. / " + name + " बहुत बड़ी है — कृपया जांचें।" };
+    return { value: v };
+  }
+
+  function inr(n) {
+    try { return "₹" + new Intl.NumberFormat("en-IN", { maximumFractionDigits: 2 }).format(n); }
+    catch (e) { return "₹" + n.toFixed(2); }
+  }
+
+  function calculate() {
+    hideError();
+
+    var f = parseNum(fixedInput.value, "Fixed Costs");
+    if (f.error) { showError(f.error); return; }
+    var vc = parseNum(varInput.value, "Variable Cost");
+    if (vc.error) { showError(vc.error); return; }
+    var sp = parseNum(priceInput.value, "Selling Price");
+    if (sp.error) { showError(sp.error); return; }
+
+    var fixed = f.value, variable = vc.value, price = sp.value;
+
+    // Selling price must exceed variable cost for break-even to exist
+    if (price <= variable) {
+      if (price === variable && fixed === 0) {
+        // Every unit exactly covers variable cost; zero fixed costs → break-even at 0 units is degenerate
+        document.getElementById("r-contribution").textContent = inr(0);
+        document.getElementById("r-margin").textContent = "0%";
+        document.getElementById("r-units").textContent = "0 units";
+        document.getElementById("r-revenue").textContent = inr(0);
+        formulaNote.innerHTML = "Price equals cost — you earn <b>₹0</b> per unit. Any sales volume breaks even only if fixed costs are ₹0.";
+        results.style.display = "block";
+        return;
+      }
+      showError("Selling price must be higher than variable cost, otherwise you can never break even. / बिक्री मूल्य लागत से ज़्यादा होना चाहिए, वरना ब्रेक-ईवन संभव नहीं।");
+      return;
+    }
+
+    var contribution = price - variable;
+    var margin = price > 0 ? (contribution / price) * 100 : 0;
+
+    var units;
+    if (fixed === 0) {
+      units = 0; // no fixed costs → already profitable at any positive sales
+    } else {
+      units = fixed / contribution;
+      // Round UP to whole units — you need to sell whole items
+      units = Math.ceil(units - 1e-9); // epsilon guards float dust on exact integers
+    }
+
+    // Edge: contribution is tiny → units could be astronomically large; cap display sanity
+    if (!isFinite(units) || units > 1e15) {
+      showError("Contribution per unit is too small — break-even units is unrealistic. / प्रति यूनिट योगदान बहुत कम है।");
+      return;
+    }
+
+    var revenue = units * price;
+
+    document.getElementById("r-contribution").textContent = inr(contribution);
+    document.getElementById("r-margin").textContent = margin.toFixed(1) + "%";
+    document.getElementById("r-units").textContent =
+      units.toLocaleString("en-IN") + " units / यूनिट";
+    document.getElementById("r-revenue").textContent = inr(revenue);
+
+    formulaNote.innerHTML =
+      "Break-even units = Fixed Costs ÷ (Price − Variable Cost) = " +
+      inr(fixed) + " ÷ " + inr(contribution) +
+      " ≈ <b>" + units.toLocaleString("en-IN") + " units</b>.";
+
+    results.style.display = "block";
+  }
+
+  form.addEventListener("submit", function (e) { e.preventDefault(); calculate(); });
+  [fixedInput, varInput, priceInput].forEach(function (el) {
+    el.addEventListener("input", function () {
+      if (results.style.display === "block") calculate();
+    });
+  });
+})();
+</script>
+</body>
+</html>
